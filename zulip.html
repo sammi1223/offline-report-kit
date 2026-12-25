@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Topic handoff · Zulip</title>
+<style>
+*{box-sizing:border-box}
+:root{--accent:#006b66;--ink:#172538;--rule:#d8e1e6}
+body{margin:0;background:#f4f7f9;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1120px,94%);margin:3rem auto}
+header,nav,.tools,footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header{padding-bottom:1rem;border-bottom:1px solid var(--rule)}
+strong{color:var(--accent);letter-spacing:.08em;text-transform:uppercase;font-size:.81rem}
+strong:before{content:'◩';font-size:1.2rem;margin-right:10px}
+h1{font-size:clamp(2rem,4vw,3rem);line-height:1.1;letter-spacing:-.04em;margin:2.5rem 0 .6rem}
+p{margin:.5rem 0 1.5rem;max-width:76ch;color:#49586c}
+button,input,select{border-radius:8px;background:white;border:1px solid #bdcbd3;font:inherit;color:inherit;padding:.57rem .88rem;min-width:0;max-width:100%}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{color:white;background:var(--accent);border-color:var(--accent)}
+label,footer,small{font-size:.88rem;color:#49586c}
+label{display:grid;gap:5px;max-width:100%}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:1.5rem 0}
+article,section{background:white;border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+article{padding:1.25rem}
+b{display:block;font:600 2rem/1.35 system-ui;color:var(--accent);font-variant-numeric:tabular-nums}
+.tools{padding:1rem;background:#fff;justify-content:flex-start;align-items:end}
+#search{flex:1}
+.wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.94rem;text-align:left}
+th,td{border-top:1px solid var(--rule);padding:.9rem 1rem;overflow-wrap:anywhere;min-width:8rem}
+th{background:#edf2f6;font-size:.82rem}
+td:first-child{font-weight:600;min-width:11rem}
+td:last-child{font-weight:600;color:var(--accent)}
+tr:hover{background:#f8fafc}
+footer{padding:.8rem 1rem;border-top:1px solid var(--rule)}
+#notice{color:#ab3021;font-weight:600;margin:1rem 0}
+details{margin-top:1.6rem;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600}
+@media(max-width:640px){main{margin:1.25rem auto}#cards{gap:6px}article{padding:.65rem}b{font-size:1.4rem}small{font-size:.8rem}#search{flex-basis:100%}button{padding:.55rem .65rem}}
+</style>
+</head>
+<body>
+<main>
+<a style="display:inline-block;color:var(--accent);margin-bottom:1rem" href="index.html">← All reports</a>
+<header>
+<strong>Zulip / Local report</strong>
+<nav aria-label="Data"><button id="demo">Use sample</button><button id="load" class="primary">Open JSON file</button></nav>
+<input hidden id="file" type="file" accept=".json,application/json" aria-label="Choose JSON file">
+</header>
+<h1>Topic handoff</h1>
+<p>Catch up on busy topics by channel, see how many people participated and isolate topics with unread messages.</p>
+<small id="source" role="status"></small>
+<div id="notice" role="alert"></div>
+<div id="cards"></div>
+<section aria-label="Report">
+<div class="tools">
+<label id="search">Find in results<input id="filter" type="search" placeholder="Topic or channel"></label>
+<label>Show<select id="mode"><option value="all">All topics</option><option value="unread">Topics with unread messages</option></select></label>
+<button id="save">Export filtered JSON</button>
+</div>
+<div class="wrap" tabindex="0" role="region" aria-label="Scrollable results"><table aria-label="Topic handoff"><thead></thead><tbody></tbody></table></div>
+<footer><span id="count"></span><button id="more" hidden>Show more</button>@sammi1223 · Local only</footer>
+</section>
+<details><summary>Input format and assumptions</summary><p>Use GET /api/v1/messages with standard message flags. Channel messages need id, type, stream_id, display_recipient, subject, sender_id, timestamp and flags. Topic names are lowercased for grouping within each channel. Private messages are excluded. Unread counts reflect the exporting user. Exports retain channel and topic names but omit message bodies and sender identifiers.</p>
+<p>Choose one JSON file up to 10 MiB. Reports cover the supplied records only. Combine all pages into an array before importing for complete results. Duplicate IDs and invalid rows are rejected. Export includes all matching rows, including those outside the visible page. Treat the exported report as private.</p></details>
+</main>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+function element(tag, value) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    return node;
+}
+function requireField(condition, message) {
+    if (!condition) throw new Error(message);
+}
+function text(value) {
+    return typeof value === "string" && value.trim().length > 0;
+}
+function record(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function sample() {
+    return ["Rollout plan", "On-call notes", "Rollout plan", "On-call notes", "API review", "Rollout plan"].map((subject, i) => ({
+        id: i + 1, subject, stream_id: i % 2 + 1, type: "stream", sender_id: i % 3,
+        display_recipient: i % 2 ? "Support" : "Engineering",
+        timestamp: Math.floor(Date.now()/1000) - i * 3600, flags: i < 2 ? [] : ["read"]
+    }));
+}
+function valid(row) {
+    if (!Number.isSafeInteger(row.id)) return false;
+    if (row.type === "private" || row.type === "direct") return true;
+    return row.type === "stream" && Number.isSafeInteger(row.stream_id)
+        && text(row.display_recipient) && typeof row.subject === "string"
+        && Number.isSafeInteger(row.sender_id) && Array.isArray(row.flags)
+        && Number.isSafeInteger(row.timestamp) && row.timestamp >= 0 && row.timestamp < 253402300800;
+}
+function configure() { get("mode").value = "all"; }
+get("mode").onchange = refresh;
+function calculate(input) {
+    const topics = new Map();
+    for (const msg of input) {
+        if (msg.type !== "stream") continue;
+        const key = JSON.stringify([msg.stream_id, msg.subject.toLowerCase()]);
+        if (!topics.has(key)) topics.set(key, {last: msg, total: 0, unread: 0, authors: new Set()});
+        const entry = topics.get(key);
+        entry.total++;
+        if (!msg.flags.includes("read")) entry.unread++;
+        entry.authors.add(msg.sender_id);
+        if (msg.timestamp > entry.last.timestamp ||
+            (msg.timestamp === entry.last.timestamp && msg.id > entry.last.id)) entry.last = msg;
+    }
+    const selected = [...topics.values()].filter(x => get("mode").value === "all" || x.unread)
+        .sort((a,b) => b.last.timestamp - a.last.timestamp || b.last.id - a.last.id);
+    return {
+        cards: [["Topics", selected.length], ["Messages", selected.reduce((n,x) => n+x.total, 0)],
+            ["Unread", selected.reduce((n,x) => n+x.unread, 0)]],
+        rows: selected.map(({last, total, authors, unread}) => [
+            last.subject || "(no topic)", last.display_recipient, total, authors.size,
+            new Date(last.timestamp * 1000).toISOString().slice(0,16).replace("T", " "), unread
+        ])
+    };
+}
+
+
+const headings = ["Topic", "Channel", "Messages", "People", "Latest UTC", "Unread"];
+let current = [];
+let results = [];
+let matches = [];
+let limit = 50;
+let revision = 0;
+
+function importRows(raw, label) {
+    const rows = Array.isArray(raw) ? raw : raw?.messages;
+    requireField(Array.isArray(rows) && rows.length, "Expected a non-empty array or a messages array.");
+    const seen = new Set();
+    rows.forEach((row, i) => {
+        requireField(record(row) && valid(row), "Check the format of record " + (i + 1) + ".");
+        requireField(!seen.has(row.id), "Duplicate ID at record " + (i + 1) + ". Combine pages without overlap.");
+        seen.add(row.id);
+    });
+    configure(rows);
+    current = rows;
+    get("filter").value = "";
+    get("source").textContent = label + " · " + rows.length + " input records";
+    get("notice").textContent = "";
+    refresh();
+}
+function refresh() {
+    const report = calculate(current);
+    results = report.rows;
+    get("cards").replaceChildren(...report.cards.map(([label, amount]) => {
+        const card = document.createElement("article");
+        card.append(element("small", label), element("b", amount));
+        return card;
+    }));
+    filterRows();
+}
+function filterRows() {
+    const term = get("filter").value.trim().toLowerCase();
+    matches = results.filter(row => row.some(value => String(value).toLowerCase().includes(term)));
+    limit = 50;
+    render();
+}
+function render() {
+    const body = document.querySelector("tbody");
+    body.replaceChildren();
+    for (const values of matches.slice(0, limit)) {
+        const row = body.insertRow();
+        for (const value of values) row.insertCell().textContent = value;
+    }
+    get("count").textContent = matches.length
+        ? Math.min(matches.length, limit) + " of " + matches.length + " matching rows"
+        : "No matching rows";
+    get("more").hidden = limit >= matches.length;
+    get("save").disabled = !matches.length;
+}
+get("save").onclick = () => {
+    const output = matches.map(row => Object.fromEntries(headings.map((name, i) => [name, row[i]])));
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(output, null, 2)], {type: "application/json"}));
+    link.download = "zulip-report.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+get("load").onclick = () => get("file").click();
+get("file").onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const token = ++revision;
+    event.target.value = "";
+    try {
+        requireField(file.size <= 10 * 1024 * 1024, "Choose a file up to 10 MiB.");
+        const data = await file.text();
+        if (token === revision) importRows(JSON.parse(data), "Imported file");
+    } catch (error) {
+        const reason = error instanceof SyntaxError ? "Invalid JSON." : error.message;
+        if (token === revision) get("notice").textContent = reason + " Previous report retained.";
+    }
+};
+get("more").onclick = () => { limit += 50; render(); };
+get("filter").oninput = filterRows;
+get("demo").onclick = () => { revision++; importRows(sample(), "Synthetic example"); };
+const header = document.querySelector("thead").insertRow();
+header.append(...headings.map(name => element("th", name)));
+get("demo").click();
+</script>
+</body>
+</html>

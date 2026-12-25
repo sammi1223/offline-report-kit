@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Offline Report Kit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f7;color:#162739;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1020px,91%);margin:0 auto}
+header,footer,.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid #d5dfe6}
+.brand{font-weight:750;display:flex;gap:10px;align-items:center}
+.brand svg{height:30px;width:30px}
+.status{color:#145c4d;font-size:.84rem;background:#dff3ea;border-radius:20px;padding:5px 13px}
+h1{font-size:clamp(2rem,4vw,3rem);line-height:1.1;letter-spacing:-.04em;margin:42px 0 12px}
+p{color:#50627a;margin:0;max-width:65ch}
+nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:32px 0}
+a{background:#fff;text-decoration:none;color:inherit;padding:clamp(18px,3vw,30px);box-shadow:0 3px 6px #19305006;border:1px solid #dae1e6;border-radius:16px}
+a:hover,a:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+.top{color:var(--tone);font-weight:700}
+.top svg{width:92px;height:40px}
+h2{font-size:1.36rem;letter-spacing:-.025em;line-height:1.2;margin:16px 0 7px}
+a p{max-width:42ch}
+.open{display:block;color:var(--tone);margin-top:22px;font-size:.92rem;font-weight:650}
+footer{padding:18px 0 30px;border-top:1px solid #d5dfe6;font-size:.85rem;color:#50627a}
+@media(max-width:700px){nav{grid-template-columns:1fr}h1{margin-top:30px}header{padding:16px 0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32" fill="#163a58"><rect width="14" height="14" rx="4"/><rect x="18" width="14" height="14" rx="4"/><rect y="18" width="14" height="14" rx="4"/><circle fill="#188c78" cx="25" cy="25" r="7"/></svg>Offline Report Kit</div>
+<span class="status">● Local processing</span>
+</header>
+<h1>Choose a report</h1>
+<p>Explore a sample or open a saved JSON file. Your data stays in this browser. Export the rows you need before leaving a report.</p>
+<nav aria-label="Dashboards">
+<a href="plane.html" style="--tone:#2055ad">
+<div class="top">Plane<svg aria-hidden="true" viewBox="0 0 92 40" fill="currentColor"><rect y="3" width="47" height="8" rx="4"/><rect x="22" y="16" width="69" height="8" rx="4" opacity=".5"/><rect x="12" y="29" width="51" height="8" rx="4" opacity=".7"/><path stroke="currentColor" stroke-dasharray="3 3" d="M56 0V40"/></svg></div>
+<h2>Deadline tracker</h2><p>Spot late work, see what’s due this week and find tasks without a target date.</p><span class="open">Review deadlines →</span></a>
+<a href="langfuse.html" style="--tone:#6643ac">
+<div class="top">Langfuse<svg aria-hidden="true" viewBox="0 0 92 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M1 30L23 22 42 27 60 17 89 21" opacity=".4"/><path d="M1 24L23 30 42 16 60 22 89 5"/><circle cx="88" cy="5" r="2" fill="currentColor"/></svg></div>
+<h2>Release comparison</h2><p>Compare p95 latency and average cost across releases. Flag increases above 10%.</p><span class="open">Compare traces →</span></a>
+<a href="zulip.html" style="--tone:#006b66">
+<div class="top">Zulip<svg aria-hidden="true" viewBox="0 0 92 40" fill="currentColor"><path d="M2 4H62V24H24L14 32V24H2Z" opacity=".3"/><path d="M38 13H90V32H80V39L70 32H38Z"/><path stroke="white" stroke-width="3" d="M46 22H79"/></svg></div>
+<h2>Topic handoff</h2><p>Catch up on unread channel topics and see when each conversation was last active.</p><span class="open">Review topics →</span></a>
+<a href="formbricks.html" style="--tone:#a34421">
+<div class="top">Formbricks<svg aria-hidden="true" viewBox="0 0 92 40" fill="currentColor"><rect x="1" y="4" width="16" height="33" rx="3"/><rect x="25" y="9" width="16" height="28" rx="3" opacity=".8"/><rect x="49" y="17" width="16" height="20" rx="3" opacity=".6"/><rect x="73" y="24" width="16" height="13" rx="3" opacity=".45"/></svg></div>
+<h2>Completion report</h2><p>Compare finished and partial responses by survey and number of fields saved.</p><span class="open">Inspect responses →</span></a>
+</nav>
+<footer><span>Maintained by @sammi1223</span><span>JSON · Up to 10 MiB per file</span></footer>
+</main>
+</body>
+</html>
