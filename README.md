@@ -2,7 +2,7 @@
 
 Four dashboards for inspecting saved API responses in your browser. Start with a synthetic example, import a JSON file and export a filtered table. The dashboards work offline without a server, account or API key.
 
-**[Download the kit](https://github.com/sammi1223/offline-report-kit/archive/refs/heads/main.zip)** · [Source history](https://github.com/sammi1223/offline-report-kit/commits/main/)
+**[Download the kit](https://github.com/sammi1223/offline-report-kit/archive/refs/heads/main.zip)** · [Source history](https://github.com/sammi1223/offline-report-kit/commits/main/) · [Test results](https://github.com/sammi1223/offline-report-kit/actions/workflows/checks.yml)
 
 ## Get started
 
@@ -23,13 +23,13 @@ Each report accepts an array of records or the named array in the table below. C
 
 The HTML files contain all runtime code. Test dependencies require Node.js 24 and npm. Run `npm ci`, then `npm test` for the jsdom suite. With Google Chrome installed, `npm run test:browser` checks the launcher, layout, JSON imports and downloads at 390 and 1280 pixels.
 
-## Credits and history
+## Credits
 
-Maintained by [@sammi1223](https://github.com/sammi1223). This standalone repository brings together four AI-assisted reporting tools originally added to the forks linked below. The launcher and test suite connect them here. The upstream applications and their Git histories remain in their own repositories. These tools run independently and have no official affiliation with the upstream teams.
+[@sammi1223](https://github.com/sammi1223) maintains these four AI-assisted dashboards and their shared tests. The reports read saved exports from the projects below. They run independently and have no official affiliation with the upstream teams.
 
-| Upstream project and contributors | Original dashboard addition |
+| Upstream project and contributors | Dashboard source |
 | --- | --- |
-| [Plane](https://github.com/makeplane/plane) | [Deadline tracker](https://github.com/sammi1223/plane/commit/27d5d5244195123ffa758e456164fae3399d3bee) |
-| [Langfuse](https://github.com/langfuse/langfuse) | [Release comparison](https://github.com/sammi1223/langfuse/commit/7a30adc233e4b20457b97e66126451bede0f358c) |
-| [Zulip](https://github.com/zulip/zulip) | [Topic handoff](https://github.com/sammi1223/zulip/commit/b16790a6b59611efa1fefa41c62546fc1d38c7a4) |
-| [Formbricks](https://github.com/formbricks/formbricks) | [Completion report](https://github.com/sammi1223/formbricks/commit/9fab63bbae3c196b4062751d8e82927511a3128f) |
+| [Plane](https://github.com/makeplane/plane) | [Deadline tracker](plane.html) |
+| [Langfuse](https://github.com/langfuse/langfuse) | [Release comparison](langfuse.html) |
+| [Zulip](https://github.com/zulip/zulip) | [Topic handoff](zulip.html) |
+| [Formbricks](https://github.com/formbricks/formbricks) | [Completion report](formbricks.html) |
